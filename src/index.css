@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: #342344;
+    background-color: #FFFCFF;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+@layer components {
+  .fadi-card {
+    @apply relative overflow-hidden rounded-3xl border border-[#D4AF6A]/30 bg-[#FFFCFF]/90 backdrop-blur-md shadow-enchanted transition-all duration-300;
+  }
+
+  .fadi-ornate-frame {
+    @apply relative rounded-[28px] border border-[#D4AF6A]/45 bg-gradient-to-br from-[#FFFCFF] via-[#FDF8F4] to-[#F7DDEB]/40 shadow-enchanted;
+  }
+
+  .fadi-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#342344] via-[#4A3260] to-[#342344] px-6 py-3 text-sm font-semibold tracking-wide text-[#FFFCFF] shadow-enchanted ring-1 ring-[#D4AF6A]/45 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-goldGlow hover:ring-[#D4AF6A] active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .fadi-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#B69AE8]/60 bg-[#FFFCFF]/90 px-6 py-3 text-sm font-semibold tracking-wide text-[#342344] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4AF6A] hover:bg-[#F7DDEB]/45 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .fadi-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C89D54] via-[#E5C78B] to-[#C89D54] px-6 py-3 text-sm font-semibold tracking-wide text-[#342344] shadow-goldGlow transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
+  }
+
+  .fadi-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[#D4AF6A]/40 bg-[#DCCBFF]/35 px-3 py-1 text-xs font-medium tracking-wide text-[#342344];
+  }
+}
+
+.enchanted-bg {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(220, 203, 255, 0.42), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(247, 221, 235, 0.55), transparent 34%),
+    radial-gradient(circle at 50% 85%, rgba(182, 154, 232, 0.22), transparent 45%);
+}
+
+.embossed-pattern {
+  background-image: radial-gradient(rgba(212, 175, 106, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(120deg, #342344 0%, #7C5AA2 45%, #B88B44 70%, #342344 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
