@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Flower2, Sparkles } from 'lucide-react';
 import { COLLECTIONS, getCollectionBySlug } from '../data/collections';
 import { PRODUCTS } from '../data/products';
-import { ProductPackaging } from '../components/packaging/ProductPackaging';
+import { ProductVisual } from '../components/packaging/ProductVisual';
 import { ProductCard } from '../components/features/ProductCard';
 import { OrnamentalDivider } from '../components/brand/OrnamentalDivider';
 
@@ -31,16 +31,16 @@ export const CollectionsPage: React.FC = () => {
               <span className={`block w-fit rounded-full border px-3 py-1 text-xs font-semibold ${activeCollection.badgeColor}`}>
                 {activeCollection.subtitle}
               </span>
-              <h1 className="font-display text-4xl sm:text-6xl font-bold text-[#342344]">
+              <h1 className="font-headline text-3xl sm:text-5xl font-medium text-[#1E1428]">
                 {activeCollection.name}
               </h1>
-              <p className="text-base sm:text-lg font-medium text-[#342344]/90">
+              <p className="text-base sm:text-lg font-medium text-[#1E1428]/90">
                 {activeCollection.tagline}
               </p>
-              <p className="text-sm sm:text-base leading-relaxed text-[#342344]/80">
+              <p className="text-sm sm:text-base leading-relaxed text-[#1E1428]/90">
                 {activeCollection.description}
               </p>
-              <p className="text-sm leading-relaxed text-[#342344]/80">
+              <p className="text-sm leading-relaxed text-[#1E1428]/90">
                 <strong>Embalagens & atmosfera:</strong> {activeCollection.inspiration}
               </p>
 
@@ -53,7 +53,7 @@ export const CollectionsPage: React.FC = () => {
                   {activeCollection.palette.map((sw) => (
                     <div
                       key={sw.name}
-                      className="flex items-center gap-2 rounded-full border border-[#D4AF6A]/40 bg-[#FFFCFF]/85 px-3 py-1 text-xs font-medium text-[#342344]"
+                      className="flex items-center gap-2 rounded-full border border-[#D4AF6A]/40 bg-white/85 px-3 py-1 text-xs font-medium text-[#1E1428]"
                     >
                       <span
                         className="h-4 w-4 rounded-full border border-[#342344]/20"
@@ -70,17 +70,16 @@ export const CollectionsPage: React.FC = () => {
               {colProducts.slice(0, 4).map((prod) => (
                 <div
                   key={prod.id}
-                  className="flex flex-col items-center rounded-2xl border border-[#D4AF6A]/40 bg-[#FFFCFF]/80 p-3 text-center"
+                  className="flex flex-col items-center rounded-2xl border border-[#D4AF6A]/40 bg-white/80 p-3 text-center"
                 >
-                  <ProductPackaging
-                    category={prod.category}
-                    collection={prod.collection}
+                  <ProductVisual
+                    product={prod}
                     shade={prod.shades[0]}
                     allShades={prod.shades}
                     size="sm"
                     openView={prod.category === 'sombras' || prod.category === 'blushes'}
                   />
-                  <span className="mt-1 text-xs font-bold text-[#342344]">{prod.name}</span>
+                  <span className="mt-1 text-xs font-bold text-[#1E1428]">{prod.name}</span>
                 </div>
               ))}
             </div>
@@ -90,7 +89,7 @@ export const CollectionsPage: React.FC = () => {
             {activeCollection.botanicalElements.map((el) => (
               <div
                 key={el}
-                className="flex items-start gap-2 rounded-2xl bg-[#FFFCFF]/70 p-3.5 text-xs text-[#342344]"
+                className="flex items-start gap-2 rounded-2xl bg-white/70 p-3.5 text-xs text-[#1E1428]"
               >
                 <Flower2 className="h-4 w-4 shrink-0 text-[#D4AF6A] mt-0.5" />
                 <span>{el}</span>
@@ -100,7 +99,7 @@ export const CollectionsPage: React.FC = () => {
         </div>
 
         <section className="space-y-6">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#342344]">
+          <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#1E1428]">
             Produtos da coleção {activeCollection.name}
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -121,10 +120,10 @@ export const CollectionsPage: React.FC = () => {
           <Sparkles className="h-3.5 w-3.5 text-[#D4AF6A]" />
           Três Universos Botânicos
         </span>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#342344]">
+        <h1 className="font-headline text-3xl sm:text-4xl font-medium text-[#1E1428]">
           Conheça nossos jardins encantados
         </h1>
-        <p className="text-sm sm:text-base text-[#342344]/80">
+        <p className="text-sm sm:text-base text-[#1E1428]/90">
           Cada coleção FADI traz embalagens autorais colecionáveis com relevo floral, flores
           temáticas, fadas e paletas próprias — mantendo nossa escala inclusiva de tons.
         </p>
@@ -144,11 +143,11 @@ export const CollectionsPage: React.FC = () => {
                   <span className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${col.badgeColor}`}>
                     {col.subtitle}
                   </span>
-                  <h2 className="font-display text-4xl font-bold text-[#342344]">{col.name}</h2>
-                  <p className="text-sm sm:text-base leading-relaxed text-[#342344]/85">
+                  <h2 className="font-headline text-3xl font-medium text-[#1E1428]">{col.name}</h2>
+                  <p className="text-sm sm:text-base leading-relaxed text-[#1E1428]/85">
                     {col.description}
                   </p>
-                  <p className="text-xs leading-relaxed text-[#342344]/75">
+                  <p className="text-xs leading-relaxed text-[#1E1428]/85">
                     <strong>Tema de embalagens:</strong> {col.packagingTheme}
                   </p>
 
@@ -156,7 +155,7 @@ export const CollectionsPage: React.FC = () => {
                     {col.palette.map((sw) => (
                       <span
                         key={sw.name}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFCFF]/85 px-3 py-1 text-xs font-medium text-[#342344]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-[#1E1428]"
                       >
                         <span
                           className="h-3.5 w-3.5 rounded-full border border-[#342344]/20"
@@ -180,16 +179,15 @@ export const CollectionsPage: React.FC = () => {
                     <Link
                       key={prod.id}
                       to={`/produto/${prod.id}`}
-                      className="flex flex-col items-center rounded-2xl border border-[#D4AF6A]/35 bg-[#FFFCFF]/85 p-3 text-center transition hover:-translate-y-1"
+                      className="flex flex-col items-center rounded-2xl border border-[#D4AF6A]/35 bg-white/85 p-3 text-center transition hover:-translate-y-1"
                     >
-                      <ProductPackaging
-                        category={prod.category}
-                        collection={col.slug}
+                      <ProductVisual
+                        product={prod}
                         shade={prod.shades[0]}
                         allShades={prod.shades}
                         size="sm"
                       />
-                      <span className="mt-1 text-xs font-bold text-[#342344] line-clamp-2">
+                      <span className="mt-1 text-xs font-bold text-[#1E1428] line-clamp-2">
                         {prod.name}
                       </span>
                     </Link>

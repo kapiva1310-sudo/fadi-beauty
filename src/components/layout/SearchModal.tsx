@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, X, Sparkles, ArrowRight } from 'lucide-react';
 import { PRODUCTS, CATEGORY_LABELS } from '../../data/products';
 import { COLLECTIONS } from '../../data/collections';
-import { ProductPackaging } from '../packaging/ProductPackaging';
+import { ProductVisual } from '../packaging/ProductVisual';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -42,7 +42,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
       aria-modal="true"
       aria-label="Pesquisar no catálogo FADI"
     >
-      <div className="w-full max-w-2xl rounded-3xl border border-[#D4AF6A]/45 bg-[#FFFCFF] p-5 sm:p-7 shadow-2xl">
+      <div className="w-full max-w-2xl rounded-3xl border border-[#D4AF6A]/45 bg-white p-5 sm:p-7 shadow-2xl">
         <div className="flex items-center gap-3 border-b border-[#DCCBFF] pb-4">
           <Search className="h-5 w-5 text-[#B69AE8]" />
           <input
@@ -51,13 +51,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Busque por base, batom, tom alabastro, ébano, Jardim Lunar..."
-            className="w-full bg-transparent text-base text-[#342344] placeholder-[#342344]/45 focus:outline-none"
+            className="w-full bg-transparent text-base text-[#1E1428] placeholder-[#342344]/45 focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar pesquisa"
-            className="rounded-full p-2 text-[#342344]/70 hover:bg-[#F7DDEB]/50 hover:text-[#342344]"
+            className="rounded-full p-2 text-[#1E1428]/85 hover:bg-[#F7DDEB]/50 hover:text-[#1E1428]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -66,7 +66,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         <div className="mt-5 max-h-[60vh] overflow-y-auto space-y-5 pr-1">
           {collectionMatches.length > 0 && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#342344]/60 mb-2.5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#1E1428]/80 mb-2.5">
                 Coleções Encantadas
               </p>
               <div className="flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                     key={col.slug}
                     to={`/colecoes/${col.slug}`}
                     onClick={onClose}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF6A]/40 bg-[#FDF8F4] px-3.5 py-1.5 text-xs font-medium text-[#342344] hover:bg-[#DCCBFF]/40"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF6A]/40 bg-[#FDF8F4] px-3.5 py-1.5 text-xs font-medium text-[#1E1428] hover:bg-[#DCCBFF]/40"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-[#D4AF6A]" />
                     {col.name}
@@ -86,11 +86,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           )}
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#342344]/60 mb-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#1E1428]/80 mb-3">
               {query.trim() ? `Resultados (${results.length})` : 'Sugestões em destaque'}
             </p>
             {results.length === 0 ? (
-              <p className="rounded-2xl bg-[#F7DDEB]/35 p-4 text-sm text-[#342344]/80">
+              <p className="rounded-2xl bg-[#F7DDEB]/35 p-4 text-sm text-[#1E1428]/90">
                 Nenhum item encontrado para “{query}”. Experimente buscar por “base”, “blush”,
                 “paleta” ou “ébano”.
               </p>
@@ -101,11 +101,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                     key={product.id}
                     to={`/produto/${product.id}`}
                     onClick={onClose}
-                    className="flex items-center gap-3 rounded-2xl border border-[#DCCBFF]/60 bg-[#FFFCFF] p-3 transition hover:border-[#D4AF6A] hover:bg-[#FDF8F4]"
+                    className="flex items-center gap-3 rounded-2xl border border-[#DCCBFF]/60 bg-white p-3 transition hover:border-[#D4AF6A] hover:bg-[#FDF8F4]"
                   >
-                    <ProductPackaging
-                      category={product.category}
-                      collection={product.collection}
+                    <ProductVisual
+                      product={product}
                       shade={product.shades[0]}
                       allShades={product.shades}
                       size="sm"
@@ -115,10 +114,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                       <p className="text-[11px] font-medium uppercase tracking-wider text-[#6A4D86]">
                         {CATEGORY_LABELS[product.category]}
                       </p>
-                      <p className="truncate font-display text-base font-bold text-[#342344]">
+                      <p className="truncate font-display text-base font-medium text-[#1E1428]">
                         {product.name}
                       </p>
-                      <p className="text-xs font-semibold text-[#342344]/80">
+                      <p className="text-xs font-semibold text-[#1E1428]/90">
                         R$ {product.price.toFixed(2).replace('.', ',')}
                       </p>
                     </div>

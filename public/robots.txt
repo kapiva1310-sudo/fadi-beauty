@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /carrinho
+Disallow: /checkout
+Disallow: /conta
+
+Sitemap: https://fadi-beauty.vercel.app/sitemap.xml

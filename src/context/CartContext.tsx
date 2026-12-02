@@ -1,10 +1,13 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { getProductById } from '../data/products';
+import { getEffectivePrice } from '../data/christmas';
 import { CartItem, Product, ProductShade } from '../types';
 
 interface DetailedCartItem extends CartItem {
   product: Product;
   shade: ProductShade;
+  /** Preço unitário efetivo (com promoções aplicadas) */
+  unitPrice: number;
   subtotal: number;
 }
 
@@ -84,11 +87,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!product) return null;
         const shade =
           product.shades.find((s) => s.id === item.shadeId) || product.shades[0];
+        const unitPrice = getEffectivePrice(product);
         return {
           ...item,
           product,
           shade,
-          subtotal: product.price * item.quantity,
+          unitPrice,
+          subtotal: unitPrice * item.quantity,
         };
       })
       .filter((x): x is DetailedCartItem => x !== null);

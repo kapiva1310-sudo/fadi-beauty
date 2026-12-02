@@ -188,24 +188,24 @@ export const ShadeFinderPage: React.FC = () => {
           <Sparkles className="h-3.5 w-3.5 text-[#D4AF6A]" />
           Tecnologia FADI de Tonalidades
         </span>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#342344]">
+        <h1 className="font-headline text-3xl sm:text-4xl font-medium text-[#1E1428]">
           Descubra seu tom e subtom ideal
         </h1>
-        <p className="text-sm sm:text-base text-[#342344]/80">
+        <p className="text-sm sm:text-base text-[#1E1428]/90">
           Escolha entre uma estimativa rápida por foto (100% no seu navegador) ou selecione
           manualmente em nossa escala contínua de diversidade — do extremamente claro ao
           extremamente escuro.
         </p>
 
         {/* Seletor de Abas */}
-        <div className="inline-flex rounded-full border border-[#D4AF6A]/45 bg-[#FFFCFF] p-1.5 shadow-sm mt-4">
+        <div className="inline-flex rounded-full border border-[#D4AF6A]/45 bg-white p-1.5 shadow-sm mt-4">
           <button
             type="button"
             onClick={() => setActiveTab('foto')}
             className={`rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition ${
               activeTab === 'foto'
                 ? 'bg-[#342344] text-[#FFFCFF]'
-                : 'text-[#342344] hover:bg-[#F7DDEB]/50'
+                : 'text-[#1E1428] hover:bg-[#F7DDEB]/50'
             }`}
           >
             Opção A — Identificar pela foto
@@ -216,7 +216,7 @@ export const ShadeFinderPage: React.FC = () => {
             className={`rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold transition ${
               activeTab === 'manual'
                 ? 'bg-[#342344] text-[#FFFCFF]'
-                : 'text-[#342344] hover:bg-[#DCCBFF]/50'
+                : 'text-[#1E1428] hover:bg-[#DCCBFF]/50'
             }`}
           >
             Opção B — Identificar manualmente
@@ -230,47 +230,47 @@ export const ShadeFinderPage: React.FC = () => {
           {/* Área da Câmera / Fotografia */}
           <div className="lg:col-span-7 fadi-ornate-frame p-5 sm:p-7 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-2xl font-bold text-[#342344]">
+              <h2 className="font-display text-2xl font-medium text-[#1E1428]">
                 Captura ou envio de fotografia
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9DB8A0]/25 px-3 py-1 text-xs font-semibold text-[#342344]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#342344]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9DB8A0]/25 px-3 py-1 text-xs font-semibold text-[#1E1428]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#1E1428]" />
                 Processamento 100% local
               </span>
             </div>
 
             {/* Instruções obrigatórias */}
             <div className="grid gap-2.5 sm:grid-cols-3 text-xs">
-              <div className="rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF] p-3">
-                <p className="font-semibold text-[#342344] flex items-center gap-1.5">
+              <div className="rounded-2xl border border-[#DCCBFF] bg-white p-3">
+                <p className="font-semibold text-[#1E1428] flex items-center gap-1.5">
                   <Sun className="h-3.5 w-3.5 text-[#D4AF6A]" />
                   Luz natural
                 </p>
-                <p className="mt-1 text-[#342344]/75">
+                <p className="mt-1 text-[#1E1428]/85">
                   Fique de frente para uma janela durante o dia, sem luz amarelada ou sombra forte.
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF] p-3">
-                <p className="font-semibold text-[#342344]">Sem filtros ou edição</p>
-                <p className="mt-1 text-[#342344]/75">
+              <div className="rounded-2xl border border-[#DCCBFF] bg-white p-3">
+                <p className="font-semibold text-[#1E1428]">Sem filtros ou edição</p>
+                <p className="mt-1 text-[#1E1428]/85">
                   Filtros alteram contraste e temperatura; prefira rosto limpo sem maquiagem pesada.
                 </p>
               </div>
-              <div className="rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF] p-3">
-                <p className="font-semibold text-[#342344]">Posicione o rosto</p>
-                <p className="mt-1 text-[#342344]/75">
+              <div className="rounded-2xl border border-[#DCCBFF] bg-white p-3">
+                <p className="font-semibold text-[#1E1428]">Posicione o rosto</p>
+                <p className="mt-1 text-[#1E1428]/85">
                   Centralize o rosto no guia ou clique na bochecha/maxilar após enviar a foto.
                 </p>
               </div>
             </div>
 
             {/* Autorização explícita antes de abrir câmera */}
-            <label className="flex items-start gap-3 rounded-2xl border border-[#D4AF6A]/40 bg-[#FFFCFF]/90 p-3.5 text-xs text-[#342344]/85 cursor-pointer">
+            <label className="flex items-start gap-3 rounded-2xl border border-[#D4AF6A]/40 bg-white/90 p-3.5 text-xs text-[#1E1428]/85 cursor-pointer">
               <input
                 type="checkbox"
                 checked={cameraConsent}
                 onChange={(e) => setCameraConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-[#B69AE8] text-[#342344]"
+                className="mt-0.5 h-4 w-4 rounded border-[#B69AE8] text-[#1E1428]"
               />
               <span>
                 Autorizo o uso da minha câmera ou imagem apenas localmente neste navegador para
@@ -334,13 +334,13 @@ export const ShadeFinderPage: React.FC = () => {
 
               {!isCameraActive && !capturedImage && (
                 <div className="p-8 text-center space-y-3 max-w-sm">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DCCBFF]/60 text-[#342344]">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DCCBFF]/60 text-[#1E1428]">
                     <Camera className="h-7 w-7" />
                   </div>
-                  <p className="font-display text-2xl font-bold text-[#342344]">
+                  <p className="font-display text-2xl font-medium text-[#1E1428]">
                     Área de leitura facial local
                   </p>
-                  <p className="text-xs leading-relaxed text-[#342344]/75">
+                  <p className="text-xs leading-relaxed text-[#1E1428]/85">
                     Abra a câmera após marcar a autorização ou envie uma foto nítida do seu rosto
                     em luz natural.
                   </p>
@@ -400,7 +400,7 @@ export const ShadeFinderPage: React.FC = () => {
           {/* Resultado da Estimativa + Limitações */}
           <div className="lg:col-span-5 space-y-5">
             <div className="fadi-card p-6 space-y-4">
-              <h2 className="font-display text-2xl font-bold text-[#342344]">
+              <h2 className="font-display text-2xl font-medium text-[#1E1428]">
                 Estimativa de tonalidade
               </h2>
 
@@ -421,23 +421,23 @@ export const ShadeFinderPage: React.FC = () => {
                       <p className="text-xs uppercase tracking-wider text-[#6A4D86] font-semibold">
                         Cor amostrada ({analysisResult.estimatedHex})
                       </p>
-                      <p className="font-display text-2xl font-bold text-[#342344]">
+                      <p className="font-display text-2xl font-medium text-[#1E1428]">
                         {DEPTH_LABELS[analysisResult.depth].label}
                       </p>
-                      <p className="text-xs font-medium text-[#342344]/80">
+                      <p className="text-xs font-medium text-[#1E1428]/90">
                         Subtom estimado: <strong>{UNDERTONE_LABELS[analysisResult.undertone].label}</strong>{' '}
                         ({UNDERTONE_LABELS[analysisResult.undertone].badge})
                       </p>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF] p-4 text-xs leading-relaxed text-[#342344]/85 space-y-2">
-                    <p className="font-semibold text-[#342344] flex items-center gap-1.5">
+                  <div className="rounded-2xl border border-[#DCCBFF] bg-white p-4 text-xs leading-relaxed text-[#1E1428]/85 space-y-2">
+                    <p className="font-semibold text-[#1E1428] flex items-center gap-1.5">
                       <Info className="h-4 w-4 text-[#6A4D86]" />
                       Transparência e limitações da análise local
                     </p>
                     <p>{analysisResult.confidenceNote}</p>
-                    <p className="text-[#342344]/70">
+                    <p className="text-[#1E1428]/85">
                       Este ambiente utiliza processamento colorimétrico no navegador (CIE L*a*b* +
                       ângulo ITA°), não um diagnóstico absoluto. Iluminação ambiente, balanço de
                       branco e maquiagem prévia alteram a cor capturada. O módulo está estruturado
@@ -447,7 +447,7 @@ export const ShadeFinderPage: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl bg-[#FDF8F4] p-5 text-sm text-[#342344]/75 space-y-2">
+                <div className="rounded-2xl bg-[#FDF8F4] p-5 text-sm text-[#1E1428]/85 space-y-2">
                   <p>
                     Envie ou capture uma foto para visualizar a estimativa de profundidade
                     (Muito claro a Muito escuro) e subtom (Frio, Neutro, Quente ou Oliva).
@@ -475,10 +475,10 @@ export const ShadeFinderPage: React.FC = () => {
         <div className="fadi-ornate-frame p-6 sm:p-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D4AF6A]/30 pb-5">
             <div>
-              <h2 className="font-display text-3xl font-bold text-[#342344]">
+              <h2 className="font-display text-3xl font-medium text-[#1E1428]">
                 Escala Visual Contínua FADI (14 Modelos Inclusivos)
               </h2>
-              <p className="mt-1 text-sm text-[#342344]/75">
+              <p className="mt-1 text-sm text-[#1E1428]/85">
                 Selecione o modelo que mais se aproxima da sua pele — do extremamente claro ao
                 extremamente escuro — e depois confirme seu subtom.
               </p>
@@ -495,7 +495,7 @@ export const ShadeFinderPage: React.FC = () => {
 
           {/* Barra contínua de espectro */}
           <div className="space-y-3">
-            <div className="flex justify-between text-xs font-semibold text-[#342344]/75">
+            <div className="flex justify-between text-xs font-semibold text-[#1E1428]/85">
               <span>Extremamente claro (Alabastro)</span>
               <span>Médio</span>
               <span>Extremamente escuro (Obsidiana)</span>
@@ -511,12 +511,12 @@ export const ShadeFinderPage: React.FC = () => {
                     aria-pressed={active}
                     className={`group flex flex-col items-center rounded-2xl border p-3 text-center transition ${
                       active
-                        ? 'border-[#342344] bg-[#FFFCFF] ring-2 ring-[#D4AF6A] shadow-enchanted'
-                        : 'border-[#DCCBFF]/70 bg-[#FFFCFF]/75 hover:border-[#D4AF6A] hover:bg-[#FFFCFF]'
+                        ? 'border-[#342344] bg-white ring-2 ring-[#D4AF6A] shadow-enchanted'
+                        : 'border-[#DCCBFF]/70 bg-white/75 hover:border-[#D4AF6A] hover:bg-white'
                     }`}
                   >
                     <InclusiveAvatar model={model} size="sm" selected={active} />
-                    <span className="mt-2 text-[11px] font-bold text-[#342344]">
+                    <span className="mt-2 text-[11px] font-bold text-[#1E1428]">
                       {model.code} • {model.name}
                     </span>
                     <span className="mt-0.5 text-[10px] text-[#6A4D86]">
@@ -536,7 +536,7 @@ export const ShadeFinderPage: React.FC = () => {
 
           {/* Escolha de subtom */}
           <div className="space-y-3 pt-2">
-            <h3 className="font-display text-2xl font-bold text-[#342344]">
+            <h3 className="font-display text-2xl font-medium text-[#1E1428]">
               Escolha ou confirme seu subtom
             </h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -551,19 +551,19 @@ export const ShadeFinderPage: React.FC = () => {
                     aria-pressed={active}
                     className={`rounded-2xl border p-4 text-left transition ${
                       active
-                        ? 'border-[#342344] bg-[#FFFCFF] ring-2 ring-[#D4AF6A] shadow-sm'
-                        : 'border-[#DCCBFF] bg-[#FFFCFF]/75 hover:border-[#D4AF6A]'
+                        ? 'border-[#342344] bg-white ring-2 ring-[#D4AF6A] shadow-sm'
+                        : 'border-[#DCCBFF] bg-white/75 hover:border-[#D4AF6A]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-xl font-bold text-[#342344]">
+                      <span className="font-display text-xl font-medium text-[#1E1428]">
                         {info.label}
                       </span>
-                      <span className="rounded-full bg-[#F7DDEB] px-2.5 py-0.5 text-[10px] font-semibold text-[#342344]">
+                      <span className="rounded-full bg-[#F7DDEB] px-2.5 py-0.5 text-[10px] font-semibold text-[#1E1428]">
                         {info.badge}
                       </span>
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#342344]/75">
+                    <p className="mt-2 text-xs leading-relaxed text-[#1E1428]/85">
                       {info.explanation}
                     </p>
                   </button>

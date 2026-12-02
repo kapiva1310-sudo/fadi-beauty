@@ -7,7 +7,7 @@ import { useProfile } from '../../context/ProfileContext';
 import { useCart } from '../../context/CartContext';
 import { getPersonalizedRecommendations } from '../../services/recommendationEngine';
 import { SkinDepth, SkinProfile, SkinUndertone } from '../../types';
-import { ProductPackaging } from '../packaging/ProductPackaging';
+import { ProductVisual } from '../packaging/ProductVisual';
 
 interface IdealMakeupSectionProps {
   profile: SkinProfile;
@@ -66,16 +66,16 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
             <Sparkles className="h-3.5 w-3.5 text-[#D4AF6A]" />
             {title}
           </span>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#342344]">
+          <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#1E1428]">
             Encontramos maquiagens que combinam com você!
           </h2>
-          <p className="max-w-2xl text-sm text-[#342344]/80">
+          <p className="max-w-2xl text-sm text-[#1E1428]/90">
             Curadoria priorizada por compatibilidade real de profundidade e subtom — do muito
             claro ao muito escuro, sem depender de popularidade.
           </p>
         </div>
 
-        <div className="flex items-center gap-4 rounded-2xl border border-[#D4AF6A]/45 bg-[#FFFCFF] p-4 shadow-sm">
+        <div className="flex items-center gap-4 rounded-2xl border border-[#D4AF6A]/45 bg-white p-4 shadow-sm">
           <div
             className="h-14 w-14 shrink-0 rounded-2xl border-2 border-[#D4AF6A]"
             style={{ backgroundColor: profile.estimatedHex }}
@@ -85,10 +85,10 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
             <p className="text-xs uppercase tracking-wider text-[#6A4D86] font-semibold">
               Perfil Ativo
             </p>
-            <p className="font-display text-xl font-bold text-[#342344]">
+            <p className="font-display text-xl font-medium text-[#1E1428]">
               {DEPTH_LABELS[profile.depth].label} • {UNDERTONE_LABELS[profile.undertone].label}
             </p>
-            <p className="text-xs text-[#342344]/65">
+            <p className="text-xs text-[#1E1428]/80">
               {UNDERTONE_LABELS[profile.undertone].badge}
             </p>
           </div>
@@ -96,14 +96,14 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
       </div>
 
       {/* Ajuste manual rápido caso a estimativa não reflita 100% a percepção da usuária */}
-      <div className="mt-5 rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF]/80 p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#342344]/75 mb-3">
+      <div className="mt-5 rounded-2xl border border-[#DCCBFF] bg-white/80 p-4">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1E1428]/85 mb-3">
           <SlidersHorizontal className="h-3.5 w-3.5 text-[#B69AE8]" />
           Ajuste manual de profundidade e subtom (caso deseje refinar)
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <div>
-            <label className="block text-xs font-medium text-[#342344]/70 mb-1.5">
+            <label className="block text-xs font-medium text-[#1E1428]/85 mb-1.5">
               Profundidade da pele
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -115,7 +115,7 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
                   className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                     profile.depth === d
                       ? 'bg-[#342344] text-[#FFFCFF]'
-                      : 'bg-[#F7DDEB]/50 text-[#342344] hover:bg-[#DCCBFF]/60'
+                      : 'bg-[#F7DDEB]/50 text-[#1E1428] hover:bg-[#DCCBFF]/60'
                   }`}
                 >
                   {DEPTH_LABELS[d].label}
@@ -125,7 +125,7 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#342344]/70 mb-1.5">
+            <label className="block text-xs font-medium text-[#1E1428]/85 mb-1.5">
               Subtom
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -137,7 +137,7 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
                   className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                     profile.undertone === u
                       ? 'bg-[#342344] text-[#FFFCFF]'
-                      : 'bg-[#DCCBFF]/45 text-[#342344] hover:bg-[#F7DDEB]/70'
+                      : 'bg-[#DCCBFF]/45 text-[#1E1428] hover:bg-[#F7DDEB]/70'
                   }`}
                 >
                   {UNDERTONE_LABELS[u].label} ({UNDERTONE_LABELS[u].badge})
@@ -153,11 +153,11 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
         {visibleRecs.map(({ product, recommendedShade, reason, matchScore }) => (
           <div
             key={product.id}
-            className="flex flex-col justify-between rounded-3xl border border-[#D4AF6A]/35 bg-[#FFFCFF] p-4 shadow-sm transition hover:shadow-enchanted"
+            className="flex flex-col justify-between rounded-3xl border border-[#D4AF6A]/35 bg-white p-4 shadow-sm transition hover:shadow-enchanted"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="rounded-full bg-[#DCCBFF]/50 px-2.5 py-0.5 text-[11px] font-semibold text-[#342344]">
+                <span className="rounded-full bg-[#DCCBFF]/50 px-2.5 py-0.5 text-[11px] font-semibold text-[#1E1428]">
                   {CATEGORY_LABELS[product.category]}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#6A4D86]">
@@ -167,16 +167,15 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
               </div>
 
               <div className="flex justify-center rounded-2xl bg-[#FDF8F4] py-3">
-                <ProductPackaging
-                  category={product.category}
-                  collection={product.collection}
+                <ProductVisual
+                  product={product}
                   shade={recommendedShade}
                   allShades={product.shades}
                   size="sm"
                 />
               </div>
 
-              <h3 className="mt-3 font-display text-lg font-bold text-[#342344]">
+              <h3 className="mt-3 font-display text-lg font-medium text-[#1E1428]">
                 {product.name}
               </h3>
 
@@ -185,17 +184,17 @@ export const IdealMakeupSection: React.FC<IdealMakeupSectionProps> = ({
                   className="h-4 w-4 shrink-0 rounded-full border border-[#342344]/30"
                   style={{ backgroundColor: recommendedShade.hex }}
                 />
-                <span className="text-xs font-semibold text-[#342344]">
+                <span className="text-xs font-semibold text-[#1E1428]">
                   {recommendedShade.code} — {recommendedShade.name}
                 </span>
               </div>
 
-              <p className="mt-2.5 text-xs leading-relaxed text-[#342344]/75">{reason}</p>
+              <p className="mt-2.5 text-xs leading-relaxed text-[#1E1428]/85">{reason}</p>
             </div>
 
             <div className="mt-4 pt-3 border-t border-[#DCCBFF]/50 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#342344]">
+                <span className="font-bold text-[#1E1428]">
                   R$ {product.price.toFixed(2).replace('.', ',')}
                 </span>
                 {product.tryOnZone && (

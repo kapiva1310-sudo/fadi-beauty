@@ -14,12 +14,21 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { AccountPage } from './pages/AccountPage';
 import { AboutPage } from './pages/AboutPage';
 import { PrivacyPage } from './pages/PrivacyPage';
+import { HelpPage } from './pages/HelpPage';
 
 const ScrollToTop: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [pathname]);
+    window.dispatchEvent(new Event('fadi:stop-smooth-scroll'));
+    if (hash) {
+      const el = document.getElementById(hash.slice(1));
+      if (el) {
+        window.setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname, hash]);
   return null;
 };
 
@@ -43,6 +52,7 @@ export const App: React.FC = () => {
               <Route path="/conta" element={<AccountPage />} />
               <Route path="/sobre" element={<AboutPage />} />
               <Route path="/privacidade" element={<PrivacyPage />} />
+              <Route path="/ajuda" element={<HelpPage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>
           </Layout>

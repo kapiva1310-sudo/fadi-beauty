@@ -8,6 +8,8 @@ interface ProductPackagingProps {
   allShades?: ProductShade[];
   size?: 'sm' | 'md' | 'lg';
   openView?: boolean;
+  /** 'studio' aplica iluminação, volume e sombra realista; 'illustration' mantém o traço chapado */
+  variant?: 'studio' | 'illustration';
   className?: string;
 }
 
@@ -52,6 +54,38 @@ const COLLECTION_THEME: Record<
   },
 };
 
+/** Altura do "chão" (base da embalagem) por categoria, para a sombra de contato */
+const CONTACT_Y: Record<ProductCategory, number> = {
+  bases: 195,
+  corretivos: 197,
+  pos: 199,
+  blushes: 199,
+  contornos: 199,
+  iluminadores: 199,
+  sombras: 191,
+  batons: 195,
+  mascaras: 195,
+  sobrancelhas: 197,
+  kits: 183,
+  'caixas-presente': 185,
+};
+
+/** Limites horizontais/verticais e tipo de volume, para o sombreamento realista */
+const VOLUME: Record<ProductCategory, { x0: number; x1: number; y0: number; y1: number; shape: 'cyl' | 'disc' | 'box' }> = {
+  bases: { x0: 66, x1: 154, y0: 20, y1: 192, shape: 'cyl' },
+  corretivos: { x0: 88, x1: 132, y0: 22, y1: 194, shape: 'cyl' },
+  pos: { x0: 36, x1: 184, y0: 27, y1: 195, shape: 'disc' },
+  blushes: { x0: 36, x1: 184, y0: 27, y1: 195, shape: 'disc' },
+  contornos: { x0: 36, x1: 184, y0: 27, y1: 195, shape: 'disc' },
+  iluminadores: { x0: 36, x1: 184, y0: 27, y1: 195, shape: 'disc' },
+  sombras: { x0: 48, x1: 172, y0: 32, y1: 188, shape: 'box' },
+  batons: { x0: 82, x1: 138, y0: 25, y1: 192, shape: 'cyl' },
+  mascaras: { x0: 85, x1: 135, y0: 25, y1: 192, shape: 'cyl' },
+  sobrancelhas: { x0: 94, x1: 126, y0: 24, y1: 194, shape: 'cyl' },
+  kits: { x0: 38, x1: 182, y0: 58, y1: 180, shape: 'box' },
+  'caixas-presente': { x0: 36, x1: 184, y0: 43, y1: 182, shape: 'box' },
+};
+
 export const ProductPackaging: React.FC<ProductPackagingProps> = ({
   category,
   collection,
@@ -59,8 +93,11 @@ export const ProductPackaging: React.FC<ProductPackagingProps> = ({
   allShades = [],
   size = 'md',
   openView = false,
+  variant = 'studio',
   className = '',
 }) => {
+  const studio = variant === 'studio';
+  const vol = VOLUME[category];
   const uid = React.useId().replace(/:/g, '');
   const theme = COLLECTION_THEME[collection];
   const shadeHex = shade?.hex || '#E8C5B0';
@@ -111,7 +148,7 @@ export const ProductPackaging: React.FC<ProductPackagingProps> = ({
   return (
     <svg
       viewBox="0 0 220 220"
-      className={`${sizeClass} select-none drop-shadow-[0_14px_24px_rgba(52,35,68,0.14)] ${className}`}
+      className={`${sizeClass} select-none ${studio ? 'drop-shadow-[0_18px_22px_rgba(30,20,40,0.16)]' : 'drop-shadow-[0_14px_24px_rgba(52,35,68,0.14)]'} ${className}`}
       role="img"
       aria-label={`Embalagem FADI categoria ${category} da coleção ${collection}`}
     >
@@ -136,21 +173,90 @@ export const ProductPackaging: React.FC<ProductPackagingProps> = ({
           <stop offset="75%" stopColor="#342344" stopOpacity="0.06" />
           <stop offset="100%" stopColor="#FFFCFF" stopOpacity="0.35" />
         </linearGradient>
+        {/* Iluminação de estúdio: volume difuso + brilho especular nas bordas */}
+        <filter id={`studio-${uid}`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="bump" />
+          <feDiffuseLighting in="bump" surfaceScale="3.5" diffuseConstant="1.12" lightingColor="#FFFFFF" result="diffuse">
+            <feDistantLight azimuth="235" elevation="58" />
+          </feDiffuseLighting>
+          <feComposite in="diffuse" in2="SourceAlpha" operator="in" result="diffuseIn" />
+          <feBlend in="SourceGraphic" in2="diffuseIn" mode="multiply" result="shaded" />
+          <feSpecularLighting in="bump" surfaceScale="4" specularConstant="0.8" specularExponent="28" lightingColor="#FFFFFF" result="spec">
+            <feDistantLight azimuth="235" elevation="52" />
+          </feSpecularLighting>
+          <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+          <feComposite in="shaded" in2="specIn" operator="arithmetic" k1="0" k2="1" k3="0.55" k4="0" />
+        </filter>
+        {/* Silhueta da embalagem (para aplicar luz e volume só sobre ela) */}
+        <filter id={`white-${uid}`}>
+          <feFlood floodColor="#FFFFFF" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+        <mask id={`sil-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
+          <use href={`#prod-${uid}`} filter={`url(#white-${uid})`} />
+        </mask>
+        <filter id={`soft-${uid}`} x="-200%" y="-10%" width="500%" height="120%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
+        {vol.shape === 'disc' ? (
+          <radialGradient id={`vol-${uid}`} cx={vol.x0 + (vol.x1 - vol.x0) * 0.36} cy={vol.y0 + (vol.y1 - vol.y0) * 0.3} r={(vol.x1 - vol.x0) * 0.78} gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
+            <stop offset="30%" stopColor="#FFFFFF" stopOpacity="0.08" />
+            <stop offset="70%" stopColor="#1E1428" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="#1E1428" stopOpacity="0.22" />
+          </radialGradient>
+        ) : vol.shape === 'cyl' ? (
+          <linearGradient id={`vol-${uid}`} x1={vol.x0} y1="0" x2={vol.x1} y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#1E1428" stopOpacity="0.22" />
+            <stop offset="10%" stopColor="#1E1428" stopOpacity="0.04" />
+            <stop offset="26%" stopColor="#FFFFFF" stopOpacity="0.3" />
+            <stop offset="44%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="78%" stopColor="#1E1428" stopOpacity="0.1" />
+            <stop offset="92%" stopColor="#FFFFFF" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#1E1428" stopOpacity="0.24" />
+          </linearGradient>
+        ) : (
+          <linearGradient id={`vol-${uid}`} x1={vol.x0} y1={vol.y0} x2={vol.x1} y2={vol.y1} gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.36" />
+            <stop offset="38%" stopColor="#FFFFFF" stopOpacity="0.04" />
+            <stop offset="40%" stopColor="#FFFFFF" stopOpacity="0.16" />
+            <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="100%" stopColor="#1E1428" stopOpacity="0.26" />
+          </linearGradient>
+        )}
+        <linearGradient id={`top-${uid}`} x1="0" y1={vol.y0} x2="0" y2={vol.y1} gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+          <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0" />
+          <stop offset="100%" stopColor="#1E1428" stopOpacity="0.16" />
+        </linearGradient>
+        <radialGradient id={`contact-${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#1E1428" stopOpacity="0.38" />
+          <stop offset="60%" stopColor="#1E1428" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#1E1428" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* Halo encantado ao fundo */}
-      <circle cx="110" cy="112" r="92" fill={`url(#halo-${uid})`} />
-      <circle
-        cx="110"
-        cy="112"
-        r="86"
-        fill="none"
-        stroke={`url(#gold-${uid})`}
-        strokeWidth="0.8"
-        strokeDasharray="2 5"
-        opacity="0.55"
-      />
+      {studio ? (
+        /* Sombra de contato no "chão" do estúdio */
+        <ellipse cx="110" cy={CONTACT_Y[category]} rx="58" ry="7" fill={`url(#contact-${uid})`} />
+      ) : (
+        <>
+          {/* Halo encantado ao fundo */}
+          <circle cx="110" cy="112" r="92" fill={`url(#halo-${uid})`} />
+          <circle
+            cx="110"
+            cy="112"
+            r="86"
+            fill="none"
+            stroke={`url(#gold-${uid})`}
+            strokeWidth="0.8"
+            strokeDasharray="2 5"
+            opacity="0.55"
+          />
+        </>
+      )}
 
+      <g id={`prod-${uid}`} filter={studio ? `url(#studio-${uid})` : undefined}>
       {/* 1. BASES — Frasco de vidro luxuoso com leitura nítida da cor */}
       {category === 'bases' && (
         <g>
@@ -646,6 +752,28 @@ export const ProductPackaging: React.FC<ProductPackagingProps> = ({
           >
             FADI
           </text>
+        </g>
+      )}
+      </g>
+
+      {studio && (
+        <g mask={`url(#sil-${uid})`} style={{ pointerEvents: 'none' }}>
+          {/* Volume: sombreamento conforme o formato da embalagem */}
+          <rect x="0" y="0" width="220" height="220" fill={`url(#vol-${uid})`} />
+          {/* Luz de estúdio vinda de cima */}
+          <rect x="0" y="0" width="220" height="220" fill={`url(#top-${uid})`} />
+          {/* Reflexo de softbox */}
+          {vol.shape !== 'disc' && (
+            <rect
+              x={vol.x0 + (vol.x1 - vol.x0) * 0.16}
+              y={vol.y0}
+              width={Math.max(3, (vol.x1 - vol.x0) * 0.07)}
+              height={vol.y1 - vol.y0}
+              fill="#FFFFFF"
+              opacity="0.32"
+              filter={`url(#soft-${uid})`}
+            />
+          )}
         </g>
       )}
     </svg>

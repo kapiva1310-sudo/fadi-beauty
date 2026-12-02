@@ -249,6 +249,7 @@ const INCLUSIVE_CONCEALER_SHADES: ProductShade[] = [
 export const PRODUCTS: Product[] = [
   {
     id: 'base-veu-lunar',
+    image: '/produtos/base-veu-lunar.jpg',
     slug: 'base-veu-lunar',
     name: 'Base Fluida Véu Lunar',
     brand: 'FADI Atelier',
@@ -276,6 +277,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'base-petala-cetim',
+    image: '/produtos/base-petala-cetim.jpg',
     slug: 'base-petala-cetim',
     name: 'Base Seda de Pétala',
     brand: 'FADI Couture',
@@ -303,6 +305,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'corretivo-gota-orvalho',
+    image: '/produtos/corretivo-gota-orvalho.jpg',
     slug: 'corretivo-gota-orvalho',
     name: 'Corretivo Gota de Orvalho',
     brand: 'FADI Atelier',
@@ -330,6 +333,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'po-medalhao-lunar',
+    image: '/produtos/po-medalhao-lunar.jpg',
     slug: 'po-medalhao-lunar',
     name: 'Pó Compacto Medalhão Estelar',
     brand: 'FADI Atelier',
@@ -412,6 +416,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'blush-camafeu-rosas',
+    image: '/produtos/blush-camafeu-rosas.jpg',
     slug: 'blush-camafeu-rosas',
     name: 'Blush Camafeu das Rosas',
     brand: 'FADI Couture',
@@ -485,6 +490,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'contorno-escultura-secreta',
+    image: '/produtos/contorno-escultura-secreta.jpg',
     slug: 'contorno-escultura-secreta',
     name: 'Contorno Escultura Botânica',
     brand: 'FADI Botanica',
@@ -549,6 +555,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'iluminador-po-de-fada',
+    image: '/produtos/iluminador-po-de-fada.jpg',
     slug: 'iluminador-po-de-fada',
     name: 'Iluminador Brilho de Fada',
     brand: 'FADI Atelier',
@@ -613,6 +620,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'paleta-conto-lunar',
+    image: '/produtos/paleta-conto-lunar.jpg',
     slug: 'paleta-conto-lunar',
     name: 'Paleta Livro Conto Lunar',
     brand: 'FADI Atelier',
@@ -683,6 +691,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'paleta-herbario-rosas',
+    image: '/produtos/paleta-herbario-rosas.jpg',
     slug: 'paleta-herbario-rosas',
     name: 'Paleta Grimório das Rosas',
     brand: 'FADI Couture',
@@ -753,6 +762,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'batom-elixir-petalas',
+    image: '/produtos/batom-elixir-petalas.jpg',
     slug: 'batom-elixir-petalas',
     name: 'Batom Elixir das Pétalas',
     brand: 'FADI Couture',
@@ -821,6 +831,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'batom-nevoa-silvestre',
+    image: '/produtos/batom-nevoa-silvestre.jpg',
     slug: 'batom-nevoa-silvestre',
     name: 'Batom Sussurro Silvestre',
     brand: 'FADI Botanica',
@@ -873,6 +884,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'mascara-asas-fada',
+    image: '/produtos/mascara-asas-fada.jpg',
     slug: 'mascara-asas-fada',
     name: 'Máscara de Cílios Asas de Fada',
     brand: 'FADI Atelier',
@@ -914,6 +926,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'sobrancelha-fio-encantado',
+    image: '/produtos/sobrancelha-fio-encantado.jpg',
     slug: 'sobrancelha-fio-encantado',
     name: 'Lápis & Gel Sobrancelha Fio Encantado',
     brand: 'FADI Botanica',
@@ -965,6 +978,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'kit-descoberta-jardim',
+    image: '/produtos/kit-descoberta-jardim.jpg',
     slug: 'kit-descoberta-jardim',
     name: 'Kit Tesouro Pele Perfeita',
     brand: 'FADI Atelier',
@@ -1028,6 +1042,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'caixa-presente-jardim-encantado',
+    image: '/produtos/caixa-presente-jardim-encantado.jpg',
     slug: 'caixa-presente-jardim-encantado',
     name: 'Caixa de Presente Jardim Encantado',
     brand: 'FADI Couture',

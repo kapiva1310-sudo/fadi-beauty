@@ -73,6 +73,11 @@ export interface Product {
   isDermatologicallyTested?: boolean;
   shades: ProductShade[];
   highlights: string[];
+  /**
+   * Foto real opcional do produto (ex.: '/produtos/base-veu-lunar.jpg', dentro da pasta public).
+   * Quando informada, substitui a ilustração da embalagem na loja e na página do produto.
+   */
+  image?: string;
 }
 
 export interface CollectionInfo {

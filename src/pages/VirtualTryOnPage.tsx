@@ -18,7 +18,7 @@ import { DEPTH_LABELS, SKIN_TONE_MODELS } from '../data/skinTones';
 import { useCart } from '../context/CartContext';
 import { useProfile } from '../context/ProfileContext';
 import { deltaE76, hexToRgb, rgbToLab } from '../services/skinAnalysisService';
-import { Product, ProductShade, SkinToneModel, TryOnZone } from '../types';
+import { Product, ProductShade, SkinDepth, SkinToneModel, TryOnZone } from '../types';
 
 const ZONE_META: { zone: TryOnZone; label: string }[] = [
   { zone: 'base', label: 'Base' },
@@ -47,6 +47,17 @@ const VIRTUAL_MODEL_PRESETS: SkinToneModel[] = [
   SKIN_TONE_MODELS[9], // Médio-escuro
   SKIN_TONE_MODELS[13], // Muito escuro
 ];
+
+/** Fotos realistas das modelos (geradas por IA) e o encaixe de cada rosto no canvas */
+const MODEL_PHOTOS: Record<SkinDepth, { src: string; cx: number; cy: number; scale: number }> = {
+  'muito-claro': { src: '/modelos/modelo-muito-claro.jpg', cx: 0.5, cy: 0.469, scale: 1.2 },
+  claro: { src: '/modelos/modelo-muito-claro.jpg', cx: 0.5, cy: 0.469, scale: 1.2 },
+  'claro-medio': { src: '/modelos/modelo-claro-medio.jpg', cx: 0.5, cy: 0.43, scale: 1.1 },
+  medio: { src: '/modelos/modelo-claro-medio.jpg', cx: 0.5, cy: 0.43, scale: 1.1 },
+  'medio-escuro': { src: '/modelos/modelo-medio-escuro.jpg', cx: 0.5, cy: 0.43, scale: 1.1 },
+  escuro: { src: '/modelos/modelo-medio-escuro.jpg', cx: 0.5, cy: 0.43, scale: 1.1 },
+  'muito-escuro': { src: '/modelos/modelo-muito-escuro.jpg', cx: 0.498, cy: 0.43, scale: 1.1 },
+};
 
 function drawFeatheredEllipse(
   ctx: CanvasRenderingContext2D,
@@ -274,6 +285,17 @@ export const VirtualTryOnPage: React.FC = () => {
   const [userPhotoUrl, setUserPhotoUrl] = useState<string | null>(null);
   const [loadedPhotoImg, setLoadedPhotoImg] = useState<HTMLImageElement | null>(null);
   const [anchors, setAnchors] = useState<FaceAnchors>({ cx: 0.5, cy: 0.48, scale: 1 });
+  const [modelImgs, setModelImgs] = useState<Record<string, HTMLImageElement>>({});
+
+  // Pré-carrega as fotos das modelos realistas
+  useEffect(() => {
+    const srcs = Array.from(new Set(Object.values(MODEL_PHOTOS).map((m) => m.src)));
+    srcs.forEach((src) => {
+      const img = new Image();
+      img.onload = () => setModelImgs((prev) => ({ ...prev, [src]: img }));
+      img.src = src;
+    });
+  }, []);
   const [cameraConsent, setCameraConsent] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraErr, setCameraErr] = useState<string | null>(null);
@@ -358,17 +380,25 @@ export const VirtualTryOnPage: React.FC = () => {
     const h = canvas.height;
     const normIntensity = intensity / 100;
 
+    // Modelo realista (foto) quando disponível; senão, a ilustração
+    const modelPhotoCfg = MODEL_PHOTOS[selectedModel.depth];
+    const modelPhoto = mode === 'modelo' ? modelImgs[modelPhotoCfg.src] : undefined;
+    const photoImg = mode === 'foto' ? loadedPhotoImg : modelPhoto ?? null;
+    const useIllustration = mode === 'modelo' && !modelPhoto;
+    const faceAnchors: FaceAnchors =
+      mode === 'foto' ? anchors : { cx: modelPhotoCfg.cx, cy: modelPhotoCfg.cy, scale: modelPhotoCfg.scale };
+
     // 1. Desenhar camada "ANTES" (original sem maquiagem)
     const drawBaseLayer = () => {
       ctx.clearRect(0, 0, w, h);
-      if (mode === 'modelo') {
+      if (useIllustration) {
         drawVirtualModelFace(ctx, w, h, selectedModel);
         drawModelFacialFeatures(ctx, w, h, selectedModel, {}, 0);
-      } else if (loadedPhotoImg) {
-        const scale = Math.max(w / loadedPhotoImg.width, h / loadedPhotoImg.height);
-        const dw = loadedPhotoImg.width * scale;
-        const dh = loadedPhotoImg.height * scale;
-        ctx.drawImage(loadedPhotoImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else if (photoImg) {
+        const scale = Math.max(w / photoImg.width, h / photoImg.height);
+        const dw = photoImg.width * scale;
+        const dh = photoImg.height * scale;
+        ctx.drawImage(photoImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
       } else {
         ctx.fillStyle = '#FDF8F4';
         ctx.fillRect(0, 0, w, h);
@@ -387,17 +417,17 @@ export const VirtualTryOnPage: React.FC = () => {
     ctx.rect(0, 0, splitX, h);
     ctx.clip();
 
-    const cx = mode === 'modelo' ? w * 0.5 : w * anchors.cx;
-    const cy = mode === 'modelo' ? h * 0.48 : h * anchors.cy;
-    const s = mode === 'modelo' ? 1 : anchors.scale;
+    const cx = useIllustration ? w * 0.5 : w * faceAnchors.cx;
+    const cy = useIllustration ? h * 0.48 : h * faceAnchors.cy;
+    const s = useIllustration ? 1 : faceAnchors.scale;
 
-    if (mode === 'modelo') {
+    if (useIllustration) {
       drawVirtualModelFace(ctx, w, h, selectedModel);
-    } else if (loadedPhotoImg) {
-      const scale = Math.max(w / loadedPhotoImg.width, h / loadedPhotoImg.height);
-      const dw = loadedPhotoImg.width * scale;
-      const dh = loadedPhotoImg.height * scale;
-      ctx.drawImage(loadedPhotoImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    } else if (photoImg) {
+      const scale = Math.max(w / photoImg.width, h / photoImg.height);
+      const dw = photoImg.width * scale;
+      const dh = photoImg.height * scale;
+      ctx.drawImage(photoImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
     }
 
     // Zonas faciais suaves (preservando textura e evitando bloco chapado)
@@ -428,7 +458,7 @@ export const VirtualTryOnPage: React.FC = () => {
       drawFeatheredEllipse(
         ctx,
         cx - w * 0.082 * s,
-        cy - h * 0.005 * s,
+        cy + h * 0.018 * s,
         w * 0.045 * s,
         h * 0.025 * s,
         applied.corretivo.shade.hex,
@@ -438,7 +468,7 @@ export const VirtualTryOnPage: React.FC = () => {
       drawFeatheredEllipse(
         ctx,
         cx + w * 0.082 * s,
-        cy - h * 0.005 * s,
+        cy + h * 0.018 * s,
         w * 0.045 * s,
         h * 0.025 * s,
         applied.corretivo.shade.hex,
@@ -463,7 +493,7 @@ export const VirtualTryOnPage: React.FC = () => {
     if (applied.contorno) {
       drawFeatheredEllipse(
         ctx,
-        cx - w * 0.135 * s,
+        cx - w * 0.125 * s,
         cy + h * 0.055 * s,
         w * 0.045 * s,
         h * 0.075 * s,
@@ -473,7 +503,7 @@ export const VirtualTryOnPage: React.FC = () => {
       );
       drawFeatheredEllipse(
         ctx,
-        cx + w * 0.135 * s,
+        cx + w * 0.125 * s,
         cy + h * 0.055 * s,
         w * 0.045 * s,
         h * 0.075 * s,
@@ -486,7 +516,7 @@ export const VirtualTryOnPage: React.FC = () => {
     if (applied.blush) {
       drawFeatheredEllipse(
         ctx,
-        cx - w * 0.105 * s,
+        cx - w * 0.1 * s,
         cy + h * 0.04 * s,
         w * 0.055 * s,
         h * 0.036 * s,
@@ -496,7 +526,7 @@ export const VirtualTryOnPage: React.FC = () => {
       );
       drawFeatheredEllipse(
         ctx,
-        cx + w * 0.105 * s,
+        cx + w * 0.1 * s,
         cy + h * 0.04 * s,
         w * 0.055 * s,
         h * 0.036 * s,
@@ -529,7 +559,7 @@ export const VirtualTryOnPage: React.FC = () => {
       );
     }
 
-    if (mode === 'modelo') {
+    if (useIllustration) {
       drawModelFacialFeatures(ctx, w, h, selectedModel, applied, normIntensity);
     } else {
       // Na foto real, aplica sombra nos olhos e batom nos lábios alinhados aos pontos faciais
@@ -592,6 +622,7 @@ export const VirtualTryOnPage: React.FC = () => {
     splitPercent,
     holdBefore,
     anchors,
+    modelImgs,
   ]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -695,22 +726,22 @@ export const VirtualTryOnPage: React.FC = () => {
           <Wand2 className="h-3.5 w-3.5 text-[#D4AF6A]" />
           Provador Virtual FADI
         </span>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#342344]">
+        <h1 className="font-headline text-3xl sm:text-4xl font-medium text-[#1E1428]">
           Teste virtual de maquiagens
         </h1>
-        <p className="text-sm sm:text-base text-[#342344]/80">
+        <p className="text-sm sm:text-base text-[#1E1428]/90">
           Experimente base, corretivo, pó, blush, contorno, iluminador, sombra e batom em modelos
           virtuais inclusivos ou na sua própria fotografia antes de comprar.
         </p>
 
-        <div className="inline-flex rounded-full border border-[#D4AF6A]/45 bg-[#FFFCFF] p-1.5 shadow-sm mt-3">
+        <div className="inline-flex rounded-full border border-[#D4AF6A]/45 bg-white p-1.5 shadow-sm mt-3">
           <button
             type="button"
             onClick={() => setMode('modelo')}
             className={`rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition ${
               mode === 'modelo'
                 ? 'bg-[#342344] text-[#FFFCFF]'
-                : 'text-[#342344] hover:bg-[#DCCBFF]/50'
+                : 'text-[#1E1428] hover:bg-[#DCCBFF]/50'
             }`}
           >
             Testar em modelo virtual
@@ -721,7 +752,7 @@ export const VirtualTryOnPage: React.FC = () => {
             className={`rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition ${
               mode === 'foto'
                 ? 'bg-[#342344] text-[#FFFCFF]'
-                : 'text-[#342344] hover:bg-[#F7DDEB]/50'
+                : 'text-[#1E1428] hover:bg-[#F7DDEB]/50'
             }`}
           >
             Testar na própria foto
@@ -730,7 +761,7 @@ export const VirtualTryOnPage: React.FC = () => {
       </div>
 
       {/* Aviso transparente sobre demonstração vs rastreamento facial */}
-      <div className="rounded-2xl border border-[#B69AE8]/60 bg-[#FFFCFF]/90 p-4 text-xs leading-relaxed text-[#342344]/80 flex items-start gap-3">
+      <div className="rounded-2xl border border-[#B69AE8]/60 bg-white/90 p-4 text-xs leading-relaxed text-[#1E1428]/90 flex items-start gap-3">
         <Info className="h-4 w-4 shrink-0 text-[#6A4D86] mt-0.5" />
         <div>
           <strong>Demonstração interativa no navegador:</strong> Esta experiência aplica
@@ -759,19 +790,21 @@ export const VirtualTryOnPage: React.FC = () => {
                       onClick={() => setSelectedModel(m)}
                       className={`flex items-center gap-2 rounded-2xl border p-2 text-left transition ${
                         selectedModel.id === m.id
-                          ? 'border-[#342344] bg-[#FFFCFF] ring-2 ring-[#D4AF6A]'
-                          : 'border-[#DCCBFF] bg-[#FFFCFF]/70 hover:bg-[#FFFCFF]'
+                          ? 'border-[#342344] bg-white ring-2 ring-[#D4AF6A]'
+                          : 'border-[#DCCBFF] bg-white/70 hover:bg-white'
                       }`}
                     >
-                      <span
-                        className="h-6 w-6 shrink-0 rounded-full border border-[#342344]/25"
+                      <img
+                        src={MODEL_PHOTOS[m.depth].src}
+                        alt=""
+                        className="h-9 w-9 shrink-0 rounded-full object-cover object-[50%_35%] ring-1 ring-[#342344]/15"
                         style={{ backgroundColor: m.hex }}
                       />
                       <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-bold text-[#342344]">
+                        <span className="block truncate text-[11px] font-bold text-[#1E1428]">
                           {DEPTH_LABELS[m.depth].label}
                         </span>
-                        <span className="block truncate text-[10px] text-[#342344]/70">
+                        <span className="block truncate text-[10px] text-[#1E1428]/85">
                           {m.name}
                         </span>
                       </span>
@@ -781,7 +814,7 @@ export const VirtualTryOnPage: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-3">
-                <label className="flex items-start gap-2.5 text-xs text-[#342344]/85 cursor-pointer">
+                <label className="flex items-start gap-2.5 text-xs text-[#1E1428]/85 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={cameraConsent}
@@ -849,10 +882,10 @@ export const VirtualTryOnPage: React.FC = () => {
               ) : mode === 'foto' && !loadedPhotoImg ? (
                 <div className="flex h-[380px] flex-col items-center justify-center p-6 text-center space-y-2">
                   <Sparkles className="h-8 w-8 text-[#B69AE8]" />
-                  <p className="font-display text-2xl font-bold text-[#342344]">
+                  <p className="font-display text-2xl font-medium text-[#1E1428]">
                     Envie ou capture uma foto para provar
                   </p>
-                  <p className="max-w-xs text-xs text-[#342344]/75">
+                  <p className="max-w-xs text-xs text-[#1E1428]/85">
                     Ou volte para “Testar em modelo virtual” para experimentar imediatamente em
                     nossos modelos inclusivos.
                   </p>
@@ -874,14 +907,14 @@ export const VirtualTryOnPage: React.FC = () => {
 
             {/* Ajuste fino dos pontos faciais no modo Foto própria */}
             {mode === 'foto' && loadedPhotoImg && (
-              <div className="rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF] p-3.5 space-y-2 text-xs">
-                <p className="font-semibold text-[#342344] flex items-center gap-1.5">
+              <div className="rounded-2xl border border-[#DCCBFF] bg-white p-3.5 space-y-2 text-xs">
+                <p className="font-semibold text-[#1E1428] flex items-center gap-1.5">
                   <Sliders className="h-3.5 w-3.5 text-[#6A4D86]" />
                   Alinhar zonas faciais na sua fotografia
                 </p>
                 <div className="grid grid-cols-3 gap-3">
                   <label className="block">
-                    <span className="text-[11px] text-[#342344]/75">Posição horizontal</span>
+                    <span className="text-[11px] text-[#1E1428]/85">Posição horizontal</span>
                     <input
                       type="range"
                       min={0.25}
@@ -893,7 +926,7 @@ export const VirtualTryOnPage: React.FC = () => {
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[11px] text-[#342344]/75">Posição vertical</span>
+                    <span className="text-[11px] text-[#1E1428]/85">Posição vertical</span>
                     <input
                       type="range"
                       min={0.25}
@@ -905,7 +938,7 @@ export const VirtualTryOnPage: React.FC = () => {
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[11px] text-[#342344]/75">Tamanho do rosto</span>
+                    <span className="text-[11px] text-[#1E1428]/85">Tamanho do rosto</span>
                     <input
                       type="range"
                       min={0.6}
@@ -921,9 +954,9 @@ export const VirtualTryOnPage: React.FC = () => {
             )}
 
             {/* Controles de Intensidade e Antes/Depois */}
-            <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF] p-4">
+            <div className="grid gap-4 sm:grid-cols-2 rounded-2xl border border-[#DCCBFF] bg-white p-4">
               <label className="block text-xs">
-                <span className="flex justify-between font-semibold text-[#342344] mb-1">
+                <span className="flex justify-between font-semibold text-[#1E1428] mb-1">
                   <span>Intensidade da maquiagem</span>
                   <span>{intensity}%</span>
                 </span>
@@ -938,7 +971,7 @@ export const VirtualTryOnPage: React.FC = () => {
               </label>
 
               <label className="block text-xs">
-                <span className="flex justify-between font-semibold text-[#342344] mb-1">
+                <span className="flex justify-between font-semibold text-[#1E1428] mb-1">
                   <span>Comparação Antes / Depois</span>
                   <span>{splitPercent}%</span>
                 </span>
@@ -969,7 +1002,7 @@ export const VirtualTryOnPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setApplied({})}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DCCBFF] bg-[#FFFCFF] px-4 py-2 text-xs font-semibold text-[#342344] hover:bg-[#F7DDEB]/50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DCCBFF] bg-white px-4 py-2 text-xs font-semibold text-[#1E1428] hover:bg-[#F7DDEB]/50"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Remover toda a maquiagem
@@ -983,7 +1016,7 @@ export const VirtualTryOnPage: React.FC = () => {
         <div className="lg:col-span-6 space-y-5">
           {/* Card comparativo exclusivo quando uma Base está aplicada */}
           {foundationComparison && (
-            <div className="rounded-3xl border border-[#D4AF6A]/45 bg-[#FFFCFF] p-5 shadow-sm space-y-3">
+            <div className="rounded-3xl border border-[#D4AF6A]/45 bg-white p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#6A4D86]">
                   Comparação da Base com a pele original
@@ -999,7 +1032,7 @@ export const VirtualTryOnPage: React.FC = () => {
                     style={{ backgroundColor: foundationComparison.naturalHex }}
                     title="Pele original"
                   />
-                  <span className="text-xs font-medium text-[#342344]/75">Pele original</span>
+                  <span className="text-xs font-medium text-[#1E1428]/85">Pele original</span>
                 </div>
                 <span className="text-[#D4AF6A] font-bold">vs</span>
                 <div className="flex items-center gap-2">
@@ -1008,12 +1041,12 @@ export const VirtualTryOnPage: React.FC = () => {
                     style={{ backgroundColor: foundationComparison.baseHex }}
                     title="Base selecionada"
                   />
-                  <span className="text-xs font-semibold text-[#342344]">
+                  <span className="text-xs font-semibold text-[#1E1428]">
                     {foundationComparison.shade.code} — {foundationComparison.shade.name}
                   </span>
                 </div>
               </div>
-              <p className="text-xs text-[#342344]/85">{foundationComparison.verdict}</p>
+              <p className="text-xs text-[#1E1428]/85">{foundationComparison.verdict}</p>
             </div>
           )}
 
@@ -1035,7 +1068,7 @@ export const VirtualTryOnPage: React.FC = () => {
                       className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
                         isActive
                           ? 'bg-[#342344] text-[#FFFCFF]'
-                          : 'border border-[#DCCBFF] bg-[#FFFCFF] text-[#342344] hover:bg-[#F7DDEB]/50'
+                          : 'border border-[#DCCBFF] bg-white text-[#1E1428] hover:bg-[#F7DDEB]/50'
                       }`}
                     >
                       {label}
@@ -1060,10 +1093,10 @@ export const VirtualTryOnPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <h3 className="font-display text-xl font-bold text-[#342344]">
+                      <h3 className="font-display text-xl font-medium text-[#1E1428]">
                         {prod.name}
                       </h3>
-                      <p className="text-xs text-[#342344]/70">
+                      <p className="text-xs text-[#1E1428]/85">
                         {prod.finish} • R$ {prod.price.toFixed(2).replace('.', ',')}
                       </p>
                     </div>
@@ -1089,7 +1122,7 @@ export const VirtualTryOnPage: React.FC = () => {
                           className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs transition ${
                             active
                               ? 'border-[#342344] bg-[#342344] text-[#FFFCFF]'
-                              : 'border-[#DCCBFF] bg-[#FFFCFF] text-[#342344] hover:border-[#D4AF6A]'
+                              : 'border-[#DCCBFF] bg-white text-[#1E1428] hover:border-[#D4AF6A]'
                           }`}
                         >
                           <span
@@ -1108,7 +1141,7 @@ export const VirtualTryOnPage: React.FC = () => {
             {/* Resumo dos produtos aplicados no look atual */}
             <div className="border-t border-[#DCCBFF] pt-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-[#342344]">
+                <h3 className="font-display text-xl font-medium text-[#1E1428]">
                   Produtos no seu look ({appliedList.length})
                 </h3>
                 {appliedList.length > 0 && (
@@ -1124,7 +1157,7 @@ export const VirtualTryOnPage: React.FC = () => {
               </div>
 
               {appliedList.length === 0 ? (
-                <p className="text-xs text-[#342344]/70">
+                <p className="text-xs text-[#1E1428]/85">
                   Nenhuma maquiagem aplicada no momento. Escolha uma tonalidade acima para começar.
                 </p>
               ) : (
@@ -1132,7 +1165,7 @@ export const VirtualTryOnPage: React.FC = () => {
                   {appliedList.map(([zone, entry]) => (
                     <div
                       key={zone}
-                      className="flex items-center justify-between rounded-2xl border border-[#DCCBFF] bg-[#FFFCFF] px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-2xl border border-[#DCCBFF] bg-white px-3 py-2 text-xs"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span
@@ -1140,10 +1173,10 @@ export const VirtualTryOnPage: React.FC = () => {
                           style={{ backgroundColor: entry.shade.hex }}
                         />
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-[#342344]">
+                          <p className="truncate font-semibold text-[#1E1428]">
                             {entry.product.name}
                           </p>
-                          <p className="truncate text-[11px] text-[#342344]/70">
+                          <p className="truncate text-[11px] text-[#1E1428]/85">
                             {entry.shade.code} — {entry.shade.name}
                           </p>
                         </div>
@@ -1162,7 +1195,7 @@ export const VirtualTryOnPage: React.FC = () => {
               )}
 
               {currentCatalogProduct && (
-                <p className="text-[11px] text-[#342344]/65">
+                <p className="text-[11px] text-[#1E1428]/80">
                   Dica: para encontrar automaticamente sua melhor base antes de testar, visite{' '}
                   <Link to="/descubra-seu-tom" className="font-semibold underline">
                     Descubra seu tom

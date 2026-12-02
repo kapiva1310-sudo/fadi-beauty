@@ -13,10 +13,10 @@ export const PrivacyPage: React.FC = () => {
           <ShieldCheck className="h-3.5 w-3.5 text-[#D4AF6A]" />
           Proteção de Dados & Transparência
         </span>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#342344]">
+        <h1 className="font-headline text-3xl sm:text-4xl font-medium text-[#1E1428]">
           Privacidade e uso responsável de imagens
         </h1>
-        <p className="text-sm sm:text-base text-[#342344]/80">
+        <p className="text-sm sm:text-base text-[#1E1428]/90">
           Sabemos que uma fotografia do seu rosto é um dado pessoal sensível. Por isso, a
           arquitetura da FADI foi pensada com privacidade desde o primeiro passo.
         </p>
@@ -24,11 +24,11 @@ export const PrivacyPage: React.FC = () => {
 
       <div className="space-y-5">
         <div className="fadi-card p-6 space-y-2.5">
-          <h2 className="font-display text-2xl font-bold text-[#342344] flex items-center gap-2">
+          <h2 className="font-display text-2xl font-medium text-[#1E1428] flex items-center gap-2">
             <Cpu className="h-5 w-5 text-[#6A4D86]" />
             1. Processamento local no navegador
           </h2>
-          <p className="text-sm leading-relaxed text-[#342344]/85">
+          <p className="text-sm leading-relaxed text-[#1E1428]/85">
             Tanto na página <strong>Descubra seu tom</strong> quanto no{' '}
             <strong>Teste virtual</strong>, a leitura dos pixels da fotografia e a aplicação das
             zonas de maquiagem ocorrem exclusivamente na memória do seu próprio dispositivo (HTML5
@@ -38,11 +38,11 @@ export const PrivacyPage: React.FC = () => {
         </div>
 
         <div className="fadi-card p-6 space-y-2.5">
-          <h2 className="font-display text-2xl font-bold text-[#342344] flex items-center gap-2">
+          <h2 className="font-display text-2xl font-medium text-[#1E1428] flex items-center gap-2">
             <Camera className="h-5 w-5 text-[#6A4D86]" />
             2. Autorização explícita da câmera
           </h2>
-          <p className="text-sm leading-relaxed text-[#342344]/85">
+          <p className="text-sm leading-relaxed text-[#1E1428]/85">
             A câmera do dispositivo nunca é ativada automaticamente. Solicitamos primeiro a sua
             confirmação explícita na tela e, em seguida, a permissão nativa do navegador. Você pode
             usar toda a experiência sem câmera por meio da nossa escala visual manual de 14 modelos
@@ -51,11 +51,11 @@ export const PrivacyPage: React.FC = () => {
         </div>
 
         <div className="fadi-card p-6 space-y-2.5">
-          <h2 className="font-display text-2xl font-bold text-[#342344] flex items-center gap-2">
+          <h2 className="font-display text-2xl font-medium text-[#1E1428] flex items-center gap-2">
             <Lock className="h-5 w-5 text-[#6A4D86]" />
             3. Limitações honestas da estimativa de tonalidade
           </h2>
-          <p className="text-sm leading-relaxed text-[#342344]/85">
+          <p className="text-sm leading-relaxed text-[#1E1428]/85">
             Não prometemos uma identificação absoluta ou infalível pela câmera. A cor percebida em
             uma foto varia conforme a iluminação ambiente, balanço de branco do aparelho, sombras e
             presença de maquiagem prévia. Por isso, sempre explicamos o resultado e permitimos o
@@ -64,11 +64,11 @@ export const PrivacyPage: React.FC = () => {
         </div>
 
         <div className="fadi-card p-6 space-y-3">
-          <h2 className="font-display text-2xl font-bold text-[#342344] flex items-center gap-2">
+          <h2 className="font-display text-2xl font-medium text-[#1E1428] flex items-center gap-2">
             <Trash2 className="h-5 w-5 text-[#6A4D86]" />
             4. Exclusão imediata e controle total
           </h2>
-          <p className="text-sm leading-relaxed text-[#342344]/85">
+          <p className="text-sm leading-relaxed text-[#1E1428]/85">
             Você pode excluir a foto enviada e reiniciar a análise imediatamente com um clique.
             Apenas a estimativa textual/cromática do seu tom (sem a foto) é salva no{' '}
             <code className="rounded bg-[#DCCBFF]/45 px-1">localStorage</code> para personalizar as
